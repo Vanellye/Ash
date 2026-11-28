@@ -5,7 +5,7 @@ flowchart TD
  D -->|Yes| E["BLOCK and explain"]
  D -->|No| F["Inspect concurrent operations"]
  F --> G["Preview changes and risks"]
- G --> H{"PONS authorization valid?"}
+ G --> H{"Human authorization valid?"}
  H -->|No| I["HOLD"]
  H -->|Yes| J["Execute scoped operation"]
  J --> K["Verify hashes and provenance"]
