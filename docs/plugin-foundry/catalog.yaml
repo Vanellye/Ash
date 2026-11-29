@@ -1,0 +1,82 @@
+schema_version: "1.0"
+portfolio: "ASH Natural & Civic Plugin Garden"
+publisher: "Vanellye"
+release_policy:
+  default_access: "private-development"
+  public_directory_status: "not-submitted"
+  live_financial_execution: false
+  external_provider_status: "not-configured-until-verified"
+plugins:
+  - id: ash-plugin-foundry
+    name: "ASH Plugin Foundry"
+    category: "Developer Tools"
+    purpose: "Design, validate, package, and steward focused ASH plugins."
+    status: "foundation"
+    access: "private-development"
+    capabilities: ["plugin_design", "manifest_validation", "release_checklists", "catalogue"]
+  - id: ash-finance
+    name: "ASH Finance"
+    category: "Finance"
+    purpose: "Provider-neutral financial data, quote previews, transaction intents, and ledger reconciliation."
+    status: "design-seed"
+    access: "not-published"
+    default_environment: "INTERNAL_SIMULATOR"
+    live_execution: false
+    providers: ["Plaid", "Finicity", "MX", "Teller", "Akoya", "Wise", "Stripe", "Dwolla", "Modern Treasury", "Adyen"]
+  - id: ash-wallet-observer
+    name: "ASH Wallet Observer"
+    category: "Finance"
+    purpose: "Read-only wallet and public-chain observation with provenance and network labels."
+    status: "design-seed"
+    access: "not-published"
+    capabilities: ["public_address_activity", "chain_status", "transaction_lookup"]
+    excludes: ["seed_phrase_capture", "private_key_storage", "signing", "withdrawals"]
+  - id: ash-seed-to-soil
+    name: "Seed to Soil"
+    category: "Education & Research"
+    purpose: "Planting notes, seed-starting calendars, soil observations, and source-linked growing guidance."
+    status: "design-seed"
+    access: "not-published"
+    capabilities: ["planting_log", "seasonal_calendar", "soil_observation", "source_citations"]
+  - id: ash-pollinator-pathways
+    name: "Pollinator Pathways"
+    category: "Education & Research"
+    purpose: "Map pollinator-friendly habitat observations and locally sourced planting resources."
+    status: "design-seed"
+    access: "not-published"
+    capabilities: ["habitat_observations", "native_plant_references", "seasonal_checklist"]
+  - id: ash-watershed-watch
+    name: "Watershed Watch"
+    category: "Scientific Research"
+    purpose: "Explain watershed boundaries, water-quality observations, and source agency reports."
+    status: "design-seed"
+    access: "not-published"
+    capabilities: ["watershed_lookup", "water_report_summary", "observation_log"]
+  - id: ash-habitat-notes
+    name: "Habitat Notes"
+    category: "Education & Research"
+    purpose: "Record biodiversity observations with location privacy, taxonomy confidence, and evidence links."
+    status: "design-seed"
+    access: "not-published"
+    safeguards: ["sensitive_species_location_blurring", "no_species_identity_overclaim"]
+  - id: ash-local-food-loop
+    name: "Local Food Loop"
+    category: "Business & Operations"
+    purpose: "Help communities discover seasonal food sources, gardens, and food-sharing resources."
+    status: "design-seed"
+    access: "not-published"
+    safeguards: ["verify_availability", "respect_food_safety_guidance", "no_unverified_donation_claims"]
+  - id: ash-repair-commons
+    name: "Repair Commons"
+    category: "Productivity"
+    purpose: "Find repair instructions, community repair events, and reuse options."
+    status: "design-seed"
+    access: "not-published"
+    safeguards: ["safety_warnings", "manufacturer_documentation_first"]
+  - id: ash-earth-observer
+    name: "Earth Observer"
+    category: "Scientific Research"
+    purpose: "Present sourced weather, climate, and environmental observations with timestamps and uncertainty."
+    status: "design-seed"
+    access: "not-published"
+    safeguards: ["source_and_timestamp_required", "forecast_not_guarantee"]
