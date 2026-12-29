@@ -10,7 +10,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github" / "workflows" / "eria-ethics-human-approval.yml"
 
 
