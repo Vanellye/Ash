@@ -113,7 +113,7 @@ jobs:
           os.makedirs("approval-evidence", exist_ok=True)
           with open("approval-evidence/review-checkpoint.json", "w", encoding="utf-8") as stream:
               json.dump(record, stream, indent=2)
-              stream.write("\\n")
+              stream.write(chr(10))
           PY
 
       - name: Upload audit evidence
