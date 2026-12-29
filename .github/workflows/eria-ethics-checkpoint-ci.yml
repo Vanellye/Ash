@@ -1,0 +1,29 @@
+name: ERIA approval checkpoint validation
+
+on:
+  push:
+    paths:
+      - ".github/workflows/eria-ethics-human-approval.yml"
+      - ".github/workflows/eria-ethics-checkpoint-ci.yml"
+      - "security/red-write-only/tests/test_approval_checkpoint_workflow.py"
+  pull_request:
+    paths:
+      - ".github/workflows/eria-ethics-human-approval.yml"
+      - ".github/workflows/eria-ethics-checkpoint-ci.yml"
+      - "security/red-write-only/tests/test_approval_checkpoint_workflow.py"
+
+permissions:
+  contents: read
+
+jobs:
+  approval-checkpoint-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate and exercise approval checkpoint in temporary storage
+        run: python -m unittest security/red-write-only/tests/test_approval_checkpoint_workflow.py -v
