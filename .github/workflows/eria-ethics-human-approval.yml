@@ -39,21 +39,7 @@ jobs:
       name: eria-human-approval
     runs-on: ubuntu-latest
     steps:
-      - name: Validate request shape
-        shell: bash
-        env:
-          REQUEST_ID: ${{ inputs.request_id }}
-          TARGET_COMMIT: ${{ inputs.target_commit }}
-          REQUEST_DIGEST: ${{ inputs.request_digest }}
-          EXPIRES_AT: ${{ inputs.expires_at }}
-        run: |
-          set -euo pipefail
-          [[ -n "$REQUEST_ID" ]]
-          [[ "$TARGET_COMMIT" =~ ^[a-fA-F0-9]{40,64}$ ]]
-          [[ "$REQUEST_DIGEST" =~ ^[a-fA-F0-9]{64}$ ]]
-          date -u -d "$EXPIRES_AT" >/dev/null
-
-      - name: Write review checkpoint evidence
+      - name: Validate and record review checkpoint
         shell: bash
         env:
           REQUEST_ID: ${{ inputs.request_id }}
@@ -67,33 +53,73 @@ jobs:
           WORKFLOW_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          mkdir -p approval-evidence
           python3 - <<'PY'
-          import json, os\n          from datetime import datetime, timezone
+          import json
+          import os
+          import re
+          from datetime import datetime, timezone
+
+          request_id = os.environ["REQUEST_ID"].strip()
+          operation = os.environ["OPERATION"].strip()
+          target_commit = os.environ["TARGET_COMMIT"].strip()
+          request_digest = os.environ["REQUEST_DIGEST"].strip()
+          expires_raw = os.environ["EXPIRES_AT"].strip()
+          scopes = [item.strip() for item in os.environ["SCOPE"].split(",") if item.strip()]
+
+          if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", request_id):
+              raise SystemExit("invalid_request_id")
+          if not operation or len(operation) > 256:
+              raise SystemExit("invalid_operation")
+          if not re.fullmatch(r"[a-fA-F0-9]{40,64}", target_commit):
+              raise SystemExit("invalid_target_commit")
+          if not re.fullmatch(r"[a-fA-F0-9]{64}", request_digest):
+              raise SystemExit("invalid_request_digest")
+          if not scopes:
+              raise SystemExit("scope_required")
+          if any(len(scope) > 256 for scope in scopes):
+              raise SystemExit("scope_item_too_long")
+
+          try:
+              expires_at = datetime.fromisoformat(expires_raw.replace("Z", "+00:00"))
+          except ValueError as exc:
+              raise SystemExit("invalid_expiry_timestamp") from exc
+          if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+              raise SystemExit("expiry_timezone_required")
+          if expires_at <= datetime.now(timezone.utc):
+              raise SystemExit("approval_request_expired")
+
           record = {
               "schema_version": "1.0.0",
-              "request_id": os.environ["REQUEST_ID"],
+              "request_id": request_id,
               "status": "review_checkpoint_recorded",
               "requested_by": os.environ["REQUESTED_BY"],
               "repository": os.environ["REPOSITORY"],
-              "target_commit": os.environ["TARGET_COMMIT"],
-              "operation": os.environ["OPERATION"],
-              "scope": [s.strip() for s in os.environ["SCOPE"].split(",") if s.strip()],
-              "request_digest": os.environ["REQUEST_DIGEST"],
-              "requested_at": datetime.now(timezone.utc).isoformat(),\n              "expires_at": os.environ["EXPIRES_AT"],
+              "target_commit": target_commit,
+              "operation": operation,
+              "scope": scopes,
+              "request_digest": request_digest,
+              "requested_at": datetime.now(timezone.utc).isoformat(),
+              "expires_at": expires_at.astimezone(timezone.utc).isoformat(),
               "workflow_run": os.environ["WORKFLOW_RUN"],
               "environment": "eria-human-approval",
-              "note": "This artifact records a checkpoint after the configured GitHub Environment gate. Consult GitHub environment/deployment history for reviewer identity. This workflow does not execute the requested operation."
+              "note": (
+                  "This artifact records a checkpoint after the configured GitHub "
+                  "Environment gate. Consult GitHub environment/deployment history "
+                  "for reviewer identity. This workflow does not approve or execute "
+                  "the requested operation."
+              ),
           }
-          with open("approval-evidence/review-checkpoint.json", "w", encoding="utf-8") as f:
-              json.dump(record, f, indent=2)
-              f.write("\n")
+
+          os.makedirs("approval-evidence", exist_ok=True)
+          with open("approval-evidence/review-checkpoint.json", "w", encoding="utf-8") as stream:
+              json.dump(record, stream, indent=2)
+              stream.write(chr(10))
           PY
 
       - name: Upload audit evidence
         uses: actions/upload-artifact@v4
         with:
-          name: eria-approval-${{ inputs.request_id }}
+          name: eria-approval-review-checkpoint
           path: approval-evidence/review-checkpoint.json
           if-no-files-found: error
           retention-days: 90
